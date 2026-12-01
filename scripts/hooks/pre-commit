@@ -9,6 +9,20 @@ if ! command -v swiftlint >/dev/null 2>&1; then
   exit 1
 fi
 
+version_file="$(git rev-parse --show-toplevel)/.swiftlint-version"
+if [ ! -s "$version_file" ]; then
+  echo "pre-commit: missing SwiftLint version pin in $version_file" >&2
+  exit 1
+fi
+
+expected_version=$(< "$version_file")
+actual_version=$(swiftlint --version)
+if [ "$actual_version" != "$expected_version" ]; then
+  echo "pre-commit: SwiftLint $expected_version required by .swiftlint-version; found $actual_version." >&2
+  echo "Install SwiftLint $expected_version, then retry the commit." >&2
+  exit 1
+fi
+
 staged=()
 while IFS= read -r -d '' file; do
   case "$file" in
