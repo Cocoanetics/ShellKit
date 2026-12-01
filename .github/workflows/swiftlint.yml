@@ -24,6 +24,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Install SwiftLint
+        env:
+          # Published release asset SHA-256; update alongside .swiftlint-version.
+          SWIFTLINT_SHA256: caeed6f4a679c35539ffaf124f6c4ab4a8416917f7d8796279dc52b74026059d
         run: |
           version="$(cat .swiftlint-version)"
           install_dir="$RUNNER_TEMP/swiftlint"
@@ -31,6 +34,7 @@ jobs:
           curl --fail --location --retry 3 \
             "https://github.com/realm/SwiftLint/releases/download/$version/swiftlint_linux_amd64.zip" \
             --output "$RUNNER_TEMP/swiftlint.zip"
+          printf '%s  %s\n' "$SWIFTLINT_SHA256" "$RUNNER_TEMP/swiftlint.zip" | sha256sum --check --strict
           unzip -j "$RUNNER_TEMP/swiftlint.zip" swiftlint-static -d "$install_dir"
           mv "$install_dir/swiftlint-static" "$install_dir/swiftlint"
           chmod +x "$install_dir/swiftlint"
